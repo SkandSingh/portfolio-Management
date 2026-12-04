@@ -6,3 +6,11 @@
 - [x] 4. Optional Gemini market commentary
 - [x] 5. FastAPI and Next.js
 - [x] 6. Final verification and Yubi handoff
+
+## Event-driven upgrade
+
+- [x] Stateful portfolio agents with risk approval, revision, and execution feedback
+- [x] Market and mandate inputs, stale prices, shock and shared-liquidity scenarios
+- [x] Cash reserves, effective-dated mandates, fee and slippage-aware partial fills
+- [x] Durable restart checkpoints and approved proposal audit trail
+- [x] Stress replay dashboard, 50- and 500-client benchmarks, and Yubi write-up update

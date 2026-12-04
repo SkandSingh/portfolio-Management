@@ -91,3 +91,105 @@ browser session, switching clients refreshed NAV and holdings, and journal
 filters showed filled batches and the empty policy-block view. Gemini was
 verified with mocks. A live Gemini call and the original Yubi assignment
 template were unavailable for verification.
+
+## Event-driven stress replay
+
+Run the full stress demo from a checkout with `uv` installed. This command syncs the
+locked runtime and runs the sample. Use `--offline` once the dependencies are cached.
+
+```sh
+uv run --locked --no-dev python -m portfolioguard.replay --scenario stress --output results/stress.sqlite
+```
+
+Start the API with `PORTFOLIO_DB=results/stress.sqlite uv run --offline --locked uvicorn portfolioguard.api:app`
+and start the dashboard as above. In seed 42, select **PG-07**, filter for
+**Partially filled**, and expand **risk drift** on the January 4, 2024 signal.
+The equity shock triggered a sell proposal for 54 INTL, 45 SMALL, and 3 US
+shares. Next-session liquidity allowed just 4 INTL, 3 SMALL, and 1 US.
+The same row shows the risk approval, fill prices and fees, and the limits
+that still need repair. **PG-01** shows a stale-price block, a superseded
+proposal, and the later mandate-driven repair.
+
+### Events, settlement, and restart
+
+- Each portfolio agent owns its holdings, active mandate, and pending proposal.
+  It responds to the initial allocation, scheduled rebalances, a mandate
+  amendment, or risk drift detected at the close. A separate risk agent can
+  approve, veto, or request one sell-only revision. A mandate change supersedes
+  older orders before execution. Every execution outcome updates portfolio state
+  and can trigger another proposal.
+- Orders execute at the next session's close with adverse slippage, a fee per
+  fill, and a shared volume budget. Defaults are 8 basis points of slippage,
+  10 cents per fill, and 10% of quoted volume across all accounts. Rotation
+  changes which client sees liquidity first each session. Unfilled quantities
+  expire that session. Held stale prices are valid marks for display and block
+  execution for the account until refreshed.
+- The execution agent rechecks cash, inventory, and mandate gaps before each
+  ordinary fill and may partially fill a proposal. If fees on an isolated sale
+  would increase other existing violations, an all-sell repair can use a
+  synchronized basket. Every tentative leg is volume-limited and the combined
+  state must pass before any leg settles.
+- The replay commits fills, holdings and pending proposals in a single SQLite
+  transaction per session. Rerun the same command after interruption to resume.
+  Changed market data, mandates or execution terms require a new output path
+  while a checkpoint exists. The destination always contains the last complete
+  run. The stress runner uses a local advisory lock on macOS and Linux.
+- To preview via a different port, set `NEXT_PUBLIC_PORTFOLIO_API` before starting
+  Next.js and set the API's `PORTFOLIO_UI_ORIGINS` to the comma-separated list of
+  exact dashboard origins.
+
+### Historical inputs
+
+Pass `--market-csv prices.csv --mandates-json mandates.json` to use the same agent
+runner with external inputs. The CSV header is
+`day,ticker,close_cents,volume,stale`. Supply an ISO date, positive close in USD
+cents, nonnegative session share volume, and `0` or `1` for stale. The stale column
+is optional. Provide one mark per supported symbol (US, INTL, SMALL, GOVT,
+CREDIT, GOLD) per session, with at least 63 warmup sessions followed by the
+evaluation window. Map historical series to those symbols and preprocess
+corporate actions before import. The fixed universe and close-price execution
+are simulator assumptions.
+
+A complete example mandate file is below. Each amendment replaces the client's
+full mandate on its effective evaluation session. `model_bp` is optional. An
+empty model uses momentum allocation. Cash needs are modeled as a minimum
+cash reserve.
+
+```json
+{
+  "clients": [{
+    "id": "A-01", "initial_cash_cents": 10000000,
+    "allowed": ["US", "GOVT"], "asset_cap_bp": 4500, "equity_cap_bp": 4000,
+    "min_cash_bp": 1000, "cash_reserve_cents": 1500000,
+    "model_bp": {"US": 3500, "GOVT": 4500}
+  }],
+  "amendments": [{
+    "client_id": "A-01", "effective_day": "2024-02-01",
+    "allowed": ["GOVT"], "asset_cap_bp": 4500, "equity_cap_bp": 0,
+    "min_cash_bp": 2500, "cash_reserve_cents": 3000000,
+    "model_bp": {"GOVT": 4000}
+  }]
+}
+```
+
+### Stress verification
+
+| Seed | Clients | Sessions | Full | Partial | Rejected | Policy blocks | Drift account-days | Committed breaches | Wall time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 42 | 50 | 504 | 920 | 439 | 70 | 13 | 269 | 0 | 2.27 s |
+| 43 | 50 | 504 | 864 | 536 | 82 | 18 | 321 | 0 | 2.28 s |
+| 42 | 500 | 504 | 1,723 | 2,555 | 9,058 | 13 | 1,474 | 0 | 12.11 s |
+
+Measured on macOS arm64 with Python 3.14.5. The single-command stress run took
+5.00 s in a fresh virtual environment with a warm dependency cache. The 10×
+load run cloned the seed-42
+mandates while sharing the same asset volume. Liquidity became the first modeled
+constraint. The implementation scales through serial client dispatch and
+per-session SQLite writes. At higher throughput, partition client state and
+parallelize proposal generation while keeping per-symbol liquidity allocation
+coordinated. Keep session writes batched and profile database time separately.
+
+The regression suite checks historical input, restricted and stale assets, the
+partial repair audit trail, fee accounting, and a crash between execution and
+checkpoint commit. A resumed run matched the uninterrupted journal, holdings and
+summary. The production dashboard build and the browser audit interaction passed.

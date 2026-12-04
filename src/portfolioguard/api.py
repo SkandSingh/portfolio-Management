@@ -12,9 +12,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 def create_app(database: Path) -> FastAPI:
     app = FastAPI(title="PortfolioGuard AI", version="0.1.0")
-    app.add_middleware(CORSMiddleware, allow_origins=[
-        "http://localhost:3000", "http://127.0.0.1:3000",
-    ], allow_methods=["GET"])
+    origins = os.getenv("PORTFOLIO_UI_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+    app.add_middleware(CORSMiddleware, allow_origins=[origin.strip() for origin in origins.split(",") if origin.strip()],
+                       allow_methods=["GET"])
 
     def query(sql, params=()):
         try:

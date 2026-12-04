@@ -34,3 +34,9 @@ td, th { text-align: left; padding: 10px; border-bottom: 1px solid #283449; }
 th { color: #a7b5ca; background: #0d1520; white-space: nowrap; }
 .warning { padding: 12px; background: #382529; border-radius: 7px; }
 @media (max-width: 680px) { .split { grid-template-columns: 1fr; gap: 0; } }
+.decision { min-width: 170px; }
+.decision summary { cursor: pointer; color: #8ee6c9; }
+.decision dl { margin: 12px 0 0; font-size: 12px; }
+.decision dt { color: #a7b5ca; font-weight: 650; }
+.decision dd { margin: 3px 0 9px; overflow-wrap: anywhere; }
+.decision small { display: block; font-size: inherit; }

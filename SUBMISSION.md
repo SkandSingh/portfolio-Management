@@ -1,36 +1,49 @@
-# Yubi PS5 · PortfolioGuard AI
+# Problem 5 – Autonomous Portfolio Management System
 
 | Submission field | Value |
 | --- | --- |
-| Candidate | Pending |
-| Institution | Pending |
-| Repository URL | https://github.com/SkandSingh/portfolio-Management |
-| Frozen commit SHA | Pending |
+| Candidate name | Pending |
+| Institution and roll identifier | Pending |
+| GitHub repository | https://github.com/SkandSingh/portfolio-Management |
+| Target commit hash | Pending freeze |
 
-## Problem and approach
+## 1. Problem Definition
 
-PortfolioGuard AI simulates continuous management of 50 distinct client portfolios across 504 evaluation sessions. Each client has an asset universe, per-asset cap, equity exposure cap, and minimum cash. The experiment uses synthetic assets and 63 preceding warmup sessions.
+Manage 50 distinct accounts across 504 evaluation sessions while preventing trades that create or worsen a compliance breach. Moving prices and changed mandates can leave existing holdings outside an account's limits. This drift is tracked separately and can trigger repairs.
 
-LangGraph coordinates market analysis, allocation, and risk review at the signal close. The allocator ranks eligible assets by trailing momentum, applies mandate limits with headroom, and rounds positions down to whole shares. The following session's simulated close drives compliance and atomic execution. The replay checks fill-date exposure changes, audits the resulting account states, and publishes a complete SQLite snapshot. FastAPI serves the data read-only. The Next.js dashboard shows run totals, client NAV versus the cash baseline, risk metrics, holdings and targets, and a filterable execution journal.
+## 2. Solution Approach with Use Case
 
-## Invariants
+1. Load seeded or historical prices and client mandates, and warm up with 63 sessions.
+2. Each portfolio agent responds to an allocation, scheduled rebalance, active mandate change, or drift. It proposes orders from a model allocation or ranked momentum.
+3. An independent risk agent approves, vetoes, or requests one sell-only revision. The execution agent receives approvals, settles on the next session, and sends back filled, partial, or rejected outcomes.
+4. A volume squeeze in seed 42 lets PG-07 sell only part of its requested basket. Its next close triggers another review while the drift remains.
 
-Settlement uses integer cents. The same fill prices mark the original and projected holdings. A batch introducing or worsening a policy breach is rejected atomically. Existing market drift is recorded separately and can be partially repaired. Insufficient cash and inventory also reject the entire batch. Replaying an identical batch ID returns the recorded result. Gemini is opt-in and supplies commentary only.
+## 3. User Interface Design
 
-## Results
+The dashboard shows client NAV against cash, risk metrics, and current mandates. The decision trail links the event, orders, risk review, quoted and executed shares, fees, resulting positions, and remaining drift.
 
-| Seed | Filled | Execution rejections | Policy blocks | Drift account-days | Verified committed breaches | Return | Volatility | Sharpe | Max drawdown |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 42 | 1,200 | 0 | 0 | 757 | 0 | 4.99% | 6.81% | 0.391 | 6.79% |
-| 43 | 1,200 | 0 | 0 | 939 | 0 | 8.15% | 6.82% | 0.608 | 6.24% |
+## 4. System Architecture & Technical Approach
 
-The zero-interest cash baseline was flat. The first seed-42 command took 2.38 seconds on macOS arm64 with Python 3.14.5. The second seed-42 replay produced a byte-identical SQLite file. A forced fill-price shock exercised atomic rejection. The synthetic weekday calendar, whole-share settlement, zero fees, and absence of slippage simplify the simulation and limit investment conclusions.
+Deterministic agent messages keep historical replays reproducible. Policies constrain the asset universe, individual weights, equity exposure, and cash. Whole-share orders are limited by a shared volume budget. Settlement uses integer cents and exact rational exposure ratios. SQLite checkpoints one transaction per session, and FastAPI serves only published snapshots. Gemini commentary is optional and outside execution.
 
-## AI assistance audit
+## 5. Invariants, Concurrency & Edge Conditions
 
-OpenAI Codex assisted with implementation, testing, and documentation. Gemini provider responses were mocked during tests. Comparing the initial commentary limiter to the provider's quota rules revealed that it reset daily limits at midnight UTC. The new regression test crossed UTC midnight and reproduced an early provider attempt. The fix uses the America/Los_Angeles calendar, and the regression test verifies both sides of the Pacific midnight reset.
+Each ordinary fill and each synchronized repair basket is checked against the actual pre- and post-trade state at common marks. Trades that introduce or worsen a violation are vetoed. The active mandate supersedes prior approvals. Tests target insufficient cash, stale prices, partial liquidity, fees, and a crash after execution but before checkpoint commit. Restart produced the same trades and holdings without duplicate fills. One process owns each local output.
 
-The eight-test Python suite, offline replay, and production Next.js build passed.
-The production browser check verified client switching and journal filtering.
-The original Yubi assignment template was unavailable, so this write-up follows
-the supplied brief. Live Gemini behavior remains unverified.
+## 6. Empirical Benchmarks & Performance Metrics
+
+| Seed | Clients | Filled | Partial | Rejected | Drift account-days | Committed breaches | Wall time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 42 | 50 | 920 | 439 | 70 | 269 | 0 | 2.27 s |
+| 43 | 50 | 864 | 536 | 82 | 321 | 0 | 2.28 s |
+| 42 | 500 | 1,723 | 2,555 | 9,058 | 1,474 | 0 | 12.11 s |
+
+Measured on macOS arm64 with Python 3.14.5 over 504 synthetic weekday sessions. The zero-interest cash baseline was flat. Execution assumed 8 basis points of adverse slippage, 10 cents per fill, and 10% session volume across all accounts. Seed 42 returned 26.09% with a 0.768 Sharpe. The injected equity price shock makes this a stress-run result. The historical loader was tested with a generated fixture.
+
+## 7. Trade-Off Analysis & Scalability Limits
+
+Deterministic client rotation trades intraday fidelity for repeatable liquidity allocation. At 10× client load, shared liquidity constrained fills while one worker still serialized every session. Parallelize proposals over partitioned account state at higher throughput, keep one allocator per symbol, and batch writes at the session boundary. The current runner assumes a fixed six-asset universe and preprocessed historical data.
+
+## 8. AI Assistance Audit Log
+
+OpenAI Codex assisted with code, testing, and documentation. Gemini provider calls were mocked. An AI-assisted execution implementation blocked multi-asset drift repairs because fees on one sale raised the relative weights of other already-overweight holdings. A stress run exposed the repeated rejections. The fix adds volume-capped, synchronized sell baskets whose combined state must pass compliance before any leg settles.
