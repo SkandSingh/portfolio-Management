@@ -9,6 +9,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 
+from .commentary import from_environment
 from .core import Account, worsened, violations
 from .metrics import metrics
 from .synthetic import WARMUP, SESSIONS, clients, market_path
@@ -121,7 +122,7 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=Path, default=Path("results/replay.sqlite"))
     args = parser.parse_args()
-    print(json.dumps(replay(args.output, args.seed), indent=2))
+    print(json.dumps(replay(args.output, args.seed, from_environment()), indent=2))
 
 
 if __name__ == "__main__":

@@ -27,3 +27,67 @@ and produced the same SQLite SHA-256
 `1c10aa7f3efb3ff8cab504e7332df5ef92064218ae974353dd2c6c273ee23f54`.
 The baseline return, volatility and drawdown were zero, with undefined Sharpe.
 The forced-price-shock test covers the rejection path.
+
+## API and dashboard
+
+Run the API from the project root after publishing a snapshot.
+
+```sh
+uv run --offline --locked uvicorn portfolioguard.api:app
+```
+
+In a second terminal, install the locked dashboard dependencies and start the dashboard.
+
+```sh
+npm --prefix dashboard ci
+npm --prefix dashboard run dev
+```
+
+The dashboard runs at [localhost:3000](http://localhost:3000). The API documents its
+read-only endpoints at [localhost:8000/docs](http://localhost:8000/docs).
+Set `PORTFOLIO_DB` to use a different snapshot and
+`NEXT_PUBLIC_PORTFOLIO_API` to use a different API URL.
+
+```sh
+uv run --offline --locked pytest -q
+npm --prefix dashboard run build
+```
+
+## Optional Gemini commentary
+
+The default replay uses deterministic notes. To enable Gemini, set
+`PORTFOLIO_GEMINI=1`, `GEMINI_API_KEY`, and `GEMINI_MODEL`. Set
+`GEMINI_RPM`, `GEMINI_RPD`, `GEMINI_TPM`, and `GEMINI_TPD` to the capacity
+available to this run under the project's quotas. Defaults are 5 requests per
+rolling minute, 40 per Pacific calendar day, 10,000 tokens per rolling minute
+and 80,000 per Pacific calendar day. Run limits are 40 total attempts and
+approximately 80,000 tokens. An estimate reserves capacity before every
+attempt, including retries, and reported usage replaces it when supplied.
+The budget is local to one replay process. Use the available project quota
+when other processes share the same Gemini project.
+
+## Architecture
+
+The market generator supplies closes and client mandates to the replay.
+The planning LangGraph runs market analysis, allocation, and risk review.
+A separate fill-date graph runs compliance, execution, and reporting. Execution
+rechecks the batch inside the account lock. Rejected batches preserve the
+original ledger, and retrying the same batch ID returns its original result.
+The replay records projected blocks, fill-time rejections, and closing drift
+separately. It verifies committed breaches by comparing actual pre- and
+post-trade account states at the same fill prices.
+
+Shared commentary travels directly to the SQLite snapshot. The replay writes
+a temporary database in the destination directory and atomically publishes it
+on successful completion. FastAPI opens the published database read-only, and
+Next.js displays its results.
+
+## Verification
+
+Eight Python tests passed, including API reads, fill-price rejection, idempotent
+settlement, drift repair, seeded inputs, and mocked Gemini quotas. The locked
+offline replay and production dashboard build both passed. In the production
+browser session, switching clients refreshed NAV and holdings, and journal
+filters showed filled batches and the empty policy-block view. Gemini was
+verified with mocks. A live Gemini call and the original Yubi assignment
+template were unavailable for verification.
