@@ -121,8 +121,29 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=Path, default=Path("results/replay.sqlite"))
+    parser.add_argument("--scenario", choices=("baseline", "stress"), default="baseline")
+    parser.add_argument("--market-csv", type=Path)
+    parser.add_argument("--mandates-json", type=Path)
+    parser.add_argument("--fee-cents", type=int, default=10)
+    parser.add_argument("--slippage-bp", type=int, default=8)
+    parser.add_argument("--participation-bp", type=int, default=1000)
     args = parser.parse_args()
-    print(json.dumps(replay(args.output, args.seed, from_environment()), indent=2))
+    commentary = from_environment()
+    if args.scenario == "stress" or args.market_csv or args.mandates_json:
+        from portfolioguard.agents import Terms
+        from portfolioguard.event_replay import event_replay
+        from portfolioguard.scenarios import integer, scenario
+
+        try:
+            terms = Terms(integer(args.fee_cents, 0, 10**8), integer(args.slippage_bp, 0, 10_000),
+                          integer(args.participation_bp, 0, 10_000))
+            result = event_replay(args.output, scenario(args.seed, args.market_csv, args.mandates_json),
+                                  args.seed, terms, commentary if commentary.enabled else None)
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            parser.error(str(error))
+    else:
+        result = replay(args.output, args.seed, commentary)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
