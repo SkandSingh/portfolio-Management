@@ -1,0 +1,16 @@
+[project]
+name = "portfolioguard"
+version = "0.1.0"
+description = "Deterministic portfolio management replay"
+requires-python = "==3.14.*"
+dependencies = ["langgraph==1.0.10", "fastapi==0.135.0", "uvicorn==0.41.0"]
+
+[dependency-groups]
+dev = ["pytest==9.0.2", "httpx==0.28.1"]
+
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
