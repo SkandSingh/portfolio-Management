@@ -2,10 +2,12 @@
 
 | Submission field | Value |
 | --- | --- |
-| Candidate name | See private coordinator copy. |
-| Institution and roll identifier | Vellore Institute of Technology. Roll identifier in local coordinator handoff. |
+| Candidate name | Skand Ashwani Singh |
+| Institution and roll identifier | Vellore Institute of Technology / 23BAI11386 |
 | GitHub repository | https://github.com/SkandSingh/portfolio-Management |
-| Target commit hash | See coordinator handoff for the exact frozen SHA. |
+| Target commit hash | `42c833b338b460449f82d4a749ed74c133ee861c` |
+
+The target hash identifies the verified implementation. This documentation-only update leaves the implementation unchanged. The coordinator handoff specifies the exact commit containing this completed write-up.
 
 ## 1. Problem Definition
 
