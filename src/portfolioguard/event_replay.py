@@ -167,7 +167,7 @@ def finalize(db, scenario, seed, terms, agents):
         navs.append(nav)
         mandate = agents[client.id].mandate
         policy = asdict(mandate.policy) | {"allowed": sorted(mandate.policy.allowed)}
-        payload = {"initial_cash": client.initial_cash, "policy": policy, "model_bp": mandate.model_bp,
+        payload = {"initial_cash": client.initial_cash, "name": client.name, "policy": policy, "model_bp": mandate.model_bp,
                    "cash_reserve": mandate.cash_reserve, "metrics": asdict(metrics(nav))}
         db.execute("INSERT INTO clients VALUES (?, ?)", (client.id, encode(payload)))
     counts = Counter(dict.fromkeys(("accepted", "partial", "rejected", "blocked_policy", "holds",
@@ -196,7 +196,7 @@ def finalize(db, scenario, seed, terms, agents):
     return report
 
 
-def event_replay(destination: Path, scenario: Scenario, seed: int, terms: Terms, commentary=None) -> dict:
+def event_replay(destination: Path, scenario: Scenario, seed: int, terms: Terms, commentary=None, progress=None) -> dict:
     """Resume an interrupted local run with identical inputs and publish on completion."""
     destination.parent.mkdir(parents=True, exist_ok=True)
     checkpoint = destination.with_name(f".{destination.name}.in-progress")
@@ -233,6 +233,8 @@ def event_replay(destination: Path, scenario: Scenario, seed: int, terms: Terms,
                                         sort_keys=True, default=json_value)
                     db.execute("UPDATE progress SET fingerprint=?, next_index=?, pending=?",
                                (fingerprint, cursor + 1, packed))
+                if progress:
+                    progress(cursor - WARMUP + 1, len(scenario.sessions) - WARMUP)
             existing = db.execute("SELECT payload FROM run WHERE id=1").fetchone()
             with db:
                 report = json.loads(existing[0]) if existing else finalize(db, scenario, seed, terms, agents)

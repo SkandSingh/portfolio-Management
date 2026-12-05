@@ -43,8 +43,12 @@ class Scenario:
 def load_market(path: Path) -> tuple[Session, ...]:
     grouped = {}
     universe = {asset.ticker for asset in ASSETS}
-    with path.open(newline="", encoding="utf-8") as source:
-        for row in csv.DictReader(source):
+    with path.open(newline="", encoding="utf-8-sig") as source:
+        rows = csv.DictReader(source)
+        required = {"day", "ticker", "close_cents", "volume"}
+        if not required <= set(rows.fieldnames or ()):
+            raise ValueError("CSV needs the headers day,ticker,close_cents,volume, plus optional stale")
+        for row in rows:
             day, ticker = date.fromisoformat(row["day"]), row["ticker"]
             price, volume = int(row["close_cents"]), int(row["volume"])
             stale = row.get("stale", "0")

@@ -1,6 +1,45 @@
 # PortfolioGuard AI
 
-Synthetic portfolio management replay for Yubi PS5.
+Autonomous portfolio replay for Yubi PS5.
+
+## Start the complete project
+
+With `uv`, Node.js 22 or newer, npm, make, Git, and curl installed, run:
+
+```sh
+make run
+```
+
+This installs locked dependencies, runs the 50-client stress sample, builds
+the dashboard, and starts both servers on localhost. Open the URL printed in
+the terminal (default `http://127.0.0.1:3000`). Press Ctrl+C to stop both.
+A fresh checkout with warm dependency caches reached a ready API and browser
+page in 12 seconds on macOS arm64. A fully uncached network install was not timed.
+If the default ports are busy, set `PORTFOLIO_UI_PORT` and `PORTFOLIO_API_PORT`.
+To open an existing snapshot, set `PORTFOLIO_DB` to its path before running.
+
+### Use the dashboard
+
+- **Choose a client** switches the recommendations and portfolio view.
+- **Add client** saves the account’s rules for new runs. **Run sample demo**
+  uses the built-in shock and adds saved clients to the 50 defaults.
+- **Historical prices** previews a CSV’s date range, replay-session count,
+  and stale marks before **Run historical simulation** starts. Progress is
+  reported by the API and only a completed run replaces the displayed results.
+- **Watch the replay** lets you play, pause, step, or scrub through each day.
+  Completed trades only appear once the playback reaches their execution day.
+- **Live market watch** optionally reads current ETF quotes and timestamps.
+  Set the server environment variable `TWELVE_DATA_API_KEY` to enable it.
+  Quotes are cached for `PORTFOLIO_QUOTE_REFRESH` seconds (default 900,
+  minimum 60). Use an interval appropriate for your provider plan.
+  The mappings are SPY, EFA, IWM, IEF, LQD, and GLD for US, INTL, SMALL, GOVT,
+  CREDIT, and GOLD. The watch estimates the value of the selected replay’s
+  final holdings when every held asset has a fresh quote. It never places orders
+  or changes a replay. See the [Twelve Data API docs](https://twelvedata.com/docs).
+
+Tests use a generated CSV and mocked quote responses. Live-provider verification
+requires a key and access to the provider. Real historical replay requires a
+historical CSV that meets the format below.
 
 ## Synthetic data
 
@@ -79,8 +118,8 @@ post-trade account states at the same fill prices.
 
 Shared commentary travels directly to the SQLite snapshot. The replay writes
 a temporary database in the destination directory and atomically publishes it
-on successful completion. FastAPI opens the published database read-only, and
-Next.js displays its results.
+on successful completion. FastAPI opens published snapshots read-only, and Next.js displays their results.
+The local setup API writes client drafts and uploads separately.
 
 ## Verification
 

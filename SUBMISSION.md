@@ -3,9 +3,9 @@
 | Submission field | Value |
 | --- | --- |
 | Candidate name | Pending |
-| Institution and roll identifier | Pending |
+| Institution and roll identifier | Vellore Institute of Technology. Roll identifier in local coordinator handoff. |
 | GitHub repository | https://github.com/SkandSingh/portfolio-Management |
-| Target commit hash | Pending freeze |
+| Target commit hash | See coordinator handoff for the exact frozen SHA. |
 
 ## 1. Problem Definition
 
@@ -20,7 +20,7 @@ Manage 50 distinct accounts across 504 evaluation sessions while preventing trad
 
 ## 3. User Interface Design
 
-The dashboard shows client NAV against cash, risk metrics, and current mandates. The decision trail links the event, orders, risk review, quoted and executed shares, fees, resulting positions, and remaining drift.
+The dashboard supports client creation, CSV upload, and daily playback. It shows client value against cash, risk metrics, and current mandates. The decision trail links the event, orders, risk review, quoted and executed shares, fees, resulting positions, and remaining drift.
 
 ## 4. System Architecture & Technical Approach
 
@@ -38,7 +38,7 @@ Each ordinary fill and each synchronized repair basket is checked against the ac
 | 43 | 50 | 864 | 536 | 82 | 321 | 0 | 2.28 s |
 | 42 | 500 | 1,723 | 2,555 | 9,058 | 1,474 | 0 | 12.11 s |
 
-Measured on macOS arm64 with Python 3.14.5 over 504 synthetic weekday sessions. The zero-interest cash baseline was flat. Execution assumed 8 basis points of adverse slippage, 10 cents per fill, and 10% session volume across all accounts. Seed 42 returned 26.09% with a 0.768 Sharpe. The injected equity price shock makes this a stress-run result. The historical loader was tested with a generated fixture.
+Measured on macOS arm64 with Python 3.14.5 over 504 synthetic weekday sessions. One-command full-stack startup took 12 seconds from a fresh directory with warm dependency caches. The zero-interest cash baseline was flat. Execution assumed 8 basis points of adverse slippage, 10 cents per fill, and 10% session volume across all accounts. Seed 42 returned 26.09% with a 0.768 Sharpe. The injected equity price shock makes this a stress-run result. The historical loader was tested with a generated fixture.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 

@@ -14,3 +14,14 @@
 - [x] Cash reserves, effective-dated mandates, fee and slippage-aware partial fills
 - [x] Durable restart checkpoints and approved proposal audit trail
 - [x] Stress replay dashboard, 50- and 500-client benchmarks, and Yubi write-up update
+
+## Submission upgrade
+
+- [x] Plain-language decisions and client selection
+- [x] Browser client setup, historical CSV validation and replay progress
+- [x] Day-by-day playback and optional live ETF quote monitor
+- [x] One-command sample and complete dashboard startup
+- [x] Formal eight-section write-up and 10× benchmark
+- [ ] Confirm candidate full name and freeze/push the final approved commit
+- [ ] Verify live market access with a provider key and replay an actual market CSV
+- [ ] Deliver the final repository and frozen SHA to the campus coordinator

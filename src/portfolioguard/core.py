@@ -32,6 +32,7 @@ class Client:
     id: str
     initial_cash: int
     policy: Policy
+    name: str | None = None
 
 
 @dataclass(frozen=True)
