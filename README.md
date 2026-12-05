@@ -180,6 +180,21 @@ proposal, and the later mandate-driven repair.
 
 ### Historical inputs
 
+Download either example under **Historical prices** in the dashboard, upload
+it under **Market CSV**, then click **Run historical simulation**. Both files
+are synthetic and contain all six supported symbols over 63 warm-up and 504
+evaluation sessions.
+
+| Example | Market conditions | Filled batches | Partial batches | Execution rejections | Policy blocks | Trade-induced breaches |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [Steady-market CSV](dashboard/public/samples/synthetic-steady.csv) | Seeded prices with normal volume | 1,436 | 8 | 0 | 0 | 0 |
+| [Stressed-market CSV](dashboard/public/samples/synthetic-stress.csv) | Equity shock, reduced volume, and a stale quote | 921 | 449 | 65 | 13 | 0 |
+
+Measured with the default 50 clients, seed 42 for client mandates, and no
+added clients. The built-in **Run sample demo** additionally injects a
+client mandate change. The uploaded CSV represents market inputs only.
+To regenerate both fixtures, run `uv run --locked python scripts/generate_sample_csvs.py`.
+
 Pass `--market-csv prices.csv --mandates-json mandates.json` to use the same agent
 runner with external inputs. The CSV header is
 `day,ticker,close_cents,volume,stale`. Supply an ISO date, positive close in USD

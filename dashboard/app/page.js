@@ -260,7 +260,7 @@ export default function Dashboard() {
       <MarketWatch api={API} anchor={finalDay} money={money} />
       {atEnd && <details className="panel decision">
         <summary>Results across all clients</summary>
-        <section aria-label="Results across all clients" className="metrics risk">
+        <section aria-label="Results across all clients" className="metrics risk results-grid">
           <Stat label="Clients" value={run.clients} />
           <Stat label="Fully completed trade batches" value={run.accepted} />
           <Stat label="Blocked before trading" value={run.blocked_policy} />

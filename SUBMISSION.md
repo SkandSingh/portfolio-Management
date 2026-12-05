@@ -2,7 +2,7 @@
 
 | Submission field | Value |
 | --- | --- |
-| Candidate name | Pending |
+| Candidate name | See private coordinator copy. |
 | Institution and roll identifier | Vellore Institute of Technology. Roll identifier in local coordinator handoff. |
 | GitHub repository | https://github.com/SkandSingh/portfolio-Management |
 | Target commit hash | See coordinator handoff for the exact frozen SHA. |
@@ -38,7 +38,7 @@ Each ordinary fill and each synchronized repair basket is checked against the ac
 | 43 | 50 | 864 | 536 | 82 | 321 | 0 | 2.28 s |
 | 42 | 500 | 1,723 | 2,555 | 9,058 | 1,474 | 0 | 12.11 s |
 
-Measured on macOS arm64 with Python 3.14.5 over 504 synthetic weekday sessions. One-command full-stack startup took 12 seconds with warm dependency caches and 127 seconds with empty caches, from fresh project directories. The zero-interest cash baseline was flat. Execution assumed 8 basis points of adverse slippage, 10 cents per fill, and 10% session volume across all accounts. Seed 42 returned 26.09% with a 0.768 Sharpe. The injected equity price shock makes this a stress-run result. The historical loader was tested with a generated fixture.
+Measured on macOS arm64 with Python 3.14.5 over 504 synthetic weekday sessions. One-command full-stack startup took 12 seconds with warm dependency caches and 127 seconds with empty caches, from fresh project directories. The zero-interest cash baseline was flat. Execution assumed 8 basis points of adverse slippage, 10 cents per fill, and 10% session volume across all accounts. Seed 42 returned 26.09% with a 0.768 Sharpe. The injected equity price shock makes this a stress-run result. Two included synthetic market CSVs each replayed 50 clients over 504 sessions with zero trade-induced breaches. The stressed CSV produced 449 partial batches and 65 execution rejections.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 

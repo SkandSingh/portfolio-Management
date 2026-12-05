@@ -126,13 +126,17 @@ export function Studio({ api, onRun, onClient, initialRun }) {
       <div><h3>Sample stress test</h3><p>Use the built-in market shock and 50 demo clients.</p>
         <button className="action" disabled={busy} onClick={() => launch(null)}>Run sample demo</button></div>
       <div><h3>Historical prices</h3><p>Upload a CSV of daily closing prices and share volumes.</p>
+        <div className="sample-files" aria-label="Synthetic sample CSVs">
+          <a href="/samples/synthetic-steady.csv" download>Download steady-market CSV</a>
+          <a href="/samples/synthetic-stress.csv" download>Download stressed-market CSV</a>
+        </div>
         <label>Market CSV<input aria-label="Market CSV" type="file" accept=".csv,text/csv" onChange={upload} disabled={uploading || busy} /></label>
         <details className="decision"><summary>CSV format</summary>
           <p><code>day,ticker,close_cents,volume,stale</code></p>
           <p>Supply one row per day for US, INTL, SMALL, GOVT, CREDIT, and GOLD. Include 63 warm-up sessions plus the days to replay. The stale column is optional.</p>
         </details>
         {uploading && <p role="status">Checking the file…</p>}
-        {market && <p>{market.name} · {market.start} to {market.end} · {market.sessions} replay sessions · {market.stale_marks} stale prices</p>}
+        {market && <p>{market.name} · {market.start} to {market.end} · {market.sessions} replay {market.sessions === 1 ? "session" : "sessions"} · {market.stale_marks} stale {market.stale_marks === 1 ? "price" : "prices"}</p>}
         <button className="action" disabled={!market || uploading || busy} onClick={() => launch(market.id)}>Run historical simulation</button>
       </div>
     </div>

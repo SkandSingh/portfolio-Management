@@ -22,6 +22,7 @@
 - [x] Day-by-day playback and optional live ETF quote monitor
 - [x] One-command sample and complete dashboard startup
 - [x] Formal eight-section write-up and 10× benchmark
-- [ ] Confirm candidate full name and freeze/push the final approved commit
+- [x] Prepare the private submission copy with confirmed candidate details
+- [x] Fix the results card layout and publish two synthetic CSV fixtures in the dashboard
+- [ ] Confirm coordinator repository access and provide the frozen commit SHA
 - [ ] Verify live market access with a provider key and replay an actual market CSV
-- [ ] Deliver the final repository and frozen SHA to the campus coordinator
