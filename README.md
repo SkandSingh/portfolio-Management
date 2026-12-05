@@ -14,7 +14,8 @@ This installs locked dependencies, runs the 50-client stress sample, builds
 the dashboard, and starts both servers on localhost. Open the URL printed in
 the terminal (default `http://127.0.0.1:3000`). Press Ctrl+C to stop both.
 A fresh checkout with warm dependency caches reached a ready API and browser
-page in 12 seconds on macOS arm64. A fully uncached network install was not timed.
+page in 12 seconds on macOS arm64. With empty Python and npm dependency caches, the same check took 127 seconds
+on this machine and connection.
 If the default ports are busy, set `PORTFOLIO_UI_PORT` and `PORTFOLIO_API_PORT`.
 To open an existing snapshot, set `PORTFOLIO_DB` to its path before running.
 
